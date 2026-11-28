@@ -1,0 +1,242 @@
+:root {
+  color-scheme: light dark;
+  --bg: #f7f4ef;
+  --fg: #1c1917;
+  --muted: #78716c;
+  --line: rgba(28, 25, 23, 0.12);
+  --btn: #1c1917;
+  --btn-fg: #f7f4ef;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #1c1917;
+    --fg: #e7e5e4;
+    --muted: #a8a29e;
+    --line: rgba(231, 229, 228, 0.14);
+    --btn: #e7e5e4;
+    --btn-fg: #1c1917;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font: 16px/1.5 "Iowan Old Style", Palatino, Georgia, serif;
+  background:
+    radial-gradient(1200px 600px at 10% -10%, rgba(120, 113, 108, 0.12), transparent),
+    var(--bg);
+  color: var(--fg);
+}
+
+.wrap {
+  max-width: 28rem;
+  margin: 0 auto;
+  padding: 2rem 1.25rem 3rem;
+}
+
+h1 {
+  margin: 0 0 0.35rem;
+  font-size: 1.6rem;
+  font-weight: 650;
+}
+
+.lede {
+  margin: 0 0 1.5rem;
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+.steppers {
+  margin: 0 0 1.1rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.stepper {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-height: 3rem;
+  font-size: 1rem;
+}
+
+.stepper-controls {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: rgba(128, 128, 128, 0.1);
+}
+
+.step {
+  width: 2.5rem;
+  height: 2.2rem;
+  margin: 0;
+  padding: 0;
+  appearance: none;
+  -webkit-appearance: none;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--fg);
+  font: 500 1.2rem/1 -apple-system, system-ui, sans-serif;
+  cursor: pointer;
+}
+
+.step:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+.step-value {
+  min-width: 4.5em;
+  text-align: center;
+  font: 0.95rem -apple-system, system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+
+.options {
+  margin: 0 0 1.1rem;
+  padding: 0;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.options legend {
+  padding: 0;
+  margin-bottom: 0.2rem;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.option {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1rem 1fr;
+  align-items: center;
+  column-gap: 0.75rem;
+  min-height: 2.75rem;
+  font-size: 1.1rem;
+  cursor: pointer;
+}
+
+.option-has-swatch {
+  grid-template-columns: 1rem 1.75rem 1fr;
+}
+
+.option input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  opacity: 0;
+}
+
+.option-check {
+  visibility: hidden;
+  font: 600 1rem/1 -apple-system, system-ui, sans-serif;
+}
+
+.option input:checked ~ .option-check {
+  visibility: visible;
+}
+
+.option input:focus-visible ~ .option-name {
+  outline: 2px solid var(--fg);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.option-swatch {
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 50%;
+  border: 1px solid rgba(128, 128, 128, 0.55);
+}
+
+.option-has-swatch .option-name {
+  font-family: -apple-system, system-ui, sans-serif;
+}
+
+.check {
+  display: flex;
+  gap: 0.65rem;
+  align-items: flex-start;
+  margin: 0 0 0.85rem;
+  font-size: 0.95rem;
+}
+
+button[type="submit"] {
+  margin-top: 0.5rem;
+  appearance: none;
+  border: 0;
+  border-radius: 8px;
+  padding: 0.7rem 1rem;
+  background: var(--btn);
+  color: var(--btn-fg);
+  font: inherit;
+  cursor: pointer;
+}
+
+.hint {
+  margin: 0.35rem 0 0.6rem;
+  color: var(--muted);
+  font: 0.8rem/1.45 -apple-system, system-ui, sans-serif;
+}
+
+.diag {
+  margin-top: 2rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--line);
+}
+
+.diag[hidden] {
+  display: none;
+}
+
+.diag h2 {
+  margin: 0;
+  font-size: 1.1rem;
+  font-weight: 650;
+}
+
+.diag dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.15rem 0.75rem;
+  margin: 0.75rem 0 0;
+  font: 0.8rem/1.4 -apple-system, system-ui, sans-serif;
+}
+
+.diag dl > div {
+  display: contents;
+}
+
+.diag dt {
+  color: var(--muted);
+}
+
+.diag dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.diag .diag-head {
+  grid-column: 1 / -1;
+  font-weight: 600;
+  color: var(--fg);
+}
+
+.status {
+  min-height: 1.2em;
+  margin: 0.75rem 0 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+}

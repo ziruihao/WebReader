@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="Demo Gazette" />
+    <meta name="author" content="A. Sample" />
+    <title>A Long Afternoon on the Coastal Path</title>
+    <link rel="stylesheet" href="../reader/reader.css" />
+    <style>
+      body {
+        margin: 0;
+        font: 16px/1.5 Georgia, serif;
+        background: #fff;
+        color: #222;
+      }
+      .page {
+        max-width: 40rem;
+        margin: 0 auto;
+        padding: 2rem 1.25rem 4rem;
+      }
+      .demo-bar {
+        position: sticky;
+        top: 0;
+        z-index: 5;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        padding: 0.65rem 1rem;
+        background: #1c1917;
+        color: #f7f4ef;
+        font: 13px/1.3 system-ui, sans-serif;
+      }
+      .demo-bar button {
+        appearance: none;
+        border: 0;
+        border-radius: 6px;
+        padding: 0.4rem 0.7rem;
+        background: #f7f4ef;
+        color: #1c1917;
+        font: inherit;
+        cursor: pointer;
+      }
+      .demo-bar span {
+        opacity: 0.75;
+        align-self: center;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="demo-bar">
+      <button type="button" id="enter">Enter reader</button>
+      <button type="button" id="exit">Exit reader</button>
+      <span>Local smoke test — rotate / widen viewport for dual-column page-flip</span>
+    </div>
+    <main class="page">
+      <article>
+        <h1>A Long Afternoon on the Coastal Path</h1>
+        <p class="byline">By A. Sample · Demo Gazette</p>
+        <p>
+          The path clung to the cliff like a ribbon left out in the wind. Below, the tide
+          worked the rocks into a patient rhythm; above, gulls argued over nothing in particular.
+          This sample article exists so the reader scaffold can extract title, byline, and body
+          without a network or Safari extension host.
+        </p>
+        <p>
+          In portrait, the reader should feel like a calm single column — comfortable measure,
+          generous leading, nothing competing for attention. In landscape past the wide breakpoint,
+          the same text should reflow into two columns and advance by page-flip rather than
+          continuous scroll, the way a paper spread asks you to turn.
+        </p>
+        <h2>Why the stub matters</h2>
+        <p>
+          Production packaging should vendor Mozilla Readability. Until then, a density heuristic
+          finds the densest article-like node, strips obvious chrome, and hands cleaned HTML to
+          the reader shell. If extraction fails on a messy site, the toolbar action should say so
+          instead of blanking the page.
+        </p>
+        <p>
+          Auto-enter watches orientation and viewport width. When both say “wide” and the document
+          looks like an article, the reader opens unless the user has disabled the feature or the
+          whole extension in book settings. Portrait rotation does not force an exit; the reader
+          simply returns to single-column scroll.
+        </p>
+        <h2>Book settings</h2>
+        <p>
+          The bottom-right control exposes layout, typeface, spacing, auto-enter, and a hard
+          disable. Defaults lean bookish: serif, eighteen-pixel base, line-height one-point-six,
+          soft paper background. Themes (light, sepia, dark) are wired in CSS variables for later
+          polish.
+        </p>
+        <p>
+          Keep walking the path in your head: salt air, a fence post leaning inland, the small
+          decision of whether to turn back before the light goes. The point of a reader is not to
+          invent drama — it is to get out of the way so the words can.
+        </p>
+        <p>
+          More paragraphs pad the page so dual-column paging has something to measure. The harbor
+          town appeared only as a smear of roofs. Someone had hung laundry that snapped like flags.
+          A dog investigated a tide pool and concluded nothing. You adjusted your bag strap and
+          kept the horizon level with your thoughts.
+        </p>
+        <p>
+          Farther on, the trail cut inland through scrub that smelled of sun-warmed herbs. Shade
+          arrived in patches. A wooden stile asked for care. Beyond it, a field opened, then the
+          sea returned as if it had been waiting behind a curtain.
+        </p>
+        <p>
+          Evening would eventually insist on itself. Until then, there was only the next bend,
+          the next sentence, the next quiet page.
+        </p>
+      </article>
+    </main>
+
+    <!-- Stub chrome.storage / chrome.runtime for demo outside an extension page -->
+    <script>
+      (function () {
+        const mem = {
+          disabled: false,
+          autoEnterLandscape: true,
+          layout: "auto",
+          typeface: "serif",
+          fontSize: 18,
+          lineHeight: 1.6,
+          paragraphSpacing: 1.1,
+          theme: "light",
+        };
+        const listeners = [];
+        window.chrome = {
+          runtime: {
+            sendMessage(msg, cb) {
+              if (msg?.type === "getSettings") cb?.({ ...mem });
+              else if (msg?.type === "setSettings") {
+                Object.assign(mem, msg.payload || {});
+                listeners.forEach((fn) => fn({ type: "settingsUpdated", settings: { ...mem } }));
+                cb?.({ ok: true, settings: { ...mem } });
+              } else cb?.({ ok: true });
+            },
+            onMessage: {
+              addListener(fn) {
+                listeners.push(fn);
+              },
+            },
+            lastError: null,
+          },
+          storage: { local: {} },
+        };
+      })();
+    </script>
+    <script src="../lib/readability-stub.js"></script>
+    <script src="../reader/page-flip.js"></script>
+    <script src="../reader/reader.js"></script>
+    <script src="../content/content.js"></script>
+    <script>
+      document.getElementById("enter").onclick = () => {
+        const article = SafariReaderExtract.extractArticle(document);
+        SafariReaderUI.enterReader(article, { reason: "demo" });
+      };
+      document.getElementById("exit").onclick = () => SafariReaderUI.exitReader();
+    </script>
+  </body>
+</html>

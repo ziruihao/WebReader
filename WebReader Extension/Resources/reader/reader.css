@@ -1,0 +1,967 @@
+/*
+ * Duo — welcome cover + paged single (portrait) / dual (landscape) layouts.
+ * Loaded only inside the reader's shadow root (see host.css for the page-level rules), so
+ * site CSS cannot match these elements. Sizes use --srd-rem instead of rem because rem
+ * follows the host page's <html> font-size.
+ */
+
+:host {
+  all: initial;
+  display: block;
+}
+
+.srd-root {
+  --srd-rem: 16px;
+  --srd-font-family: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+  --srd-font-size: 18px;
+  --srd-line-height: 1.6;
+  --srd-paragraph-spacing: 1.1em;
+  /* Margins setting: left and right of each page. Each outer edge never drops below its own
+     side's safe-area inset; between the two pages of a spread (and between spreads) the gap is
+     2× margin. */
+  --srd-side-margin: 16px;
+  /* White (default); Sepia / Gray / Night override below. Matches Safari Reader's themes. */
+  --srd-bg: #ffffff;
+  --srd-fg: #1b1b1b;
+  --srd-muted: #6e6e73;
+  --srd-link: currentColor;
+  --srd-rule: rgba(0, 0, 0, 0.16);
+  --srd-code-bg: rgba(0, 0, 0, 0.05);
+  --srd-chrome: rgba(0, 0, 0, 0.08);
+  --srd-safe-bottom: env(safe-area-inset-bottom, 0px);
+  --srd-safe-right: env(safe-area-inset-right, 0px);
+  --srd-safe-left: env(safe-area-inset-left, 0px);
+  --srd-safe-top: env(safe-area-inset-top, 0px);
+  /* Apple's minimum touch target */
+  --srd-book-btn-size: 44px;
+  /* iPhone display corner radius (≈47–55pt across models). The button sits inside the
+     corner arc, tangent to it inset by --srd-corner-margin, centered on the 45° diagonal:
+     edge gap = (R − r)(1 − 1/√2) + margin ≈ 11.2px for R = 50, r = 22.
+     reader.js sets viewport-fit=cover so the reader reaches the physical corner. Safe-area
+     insets are not added: the home indicator and sensor housing are centered on their
+     edges, so the corner itself is clear, and adding the landscape side inset (~47–59px)
+     would pull the button off the arc. Text columns do respect the insets. */
+  --srd-corner-radius: 50px;
+  --srd-corner-margin: 3px;
+  --srd-book-btn-inset: calc((var(--srd-corner-radius) - var(--srd-book-btn-size) / 2) * 0.2929 + var(--srd-corner-margin));
+  --srd-progress-height: 6px;
+  --srd-progress-fill: #000;
+  /* Book-like page margins; safe areas absorb them instead of stacking on top.
+     The floating page button overlays the text, so the bottom margin stays small. */
+  --srd-page-margin-top: max(calc(1.1 * var(--srd-rem)), calc(var(--srd-safe-top) + calc(0.35 * var(--srd-rem))));
+  --srd-page-margin-bottom: max(calc(0.75 * var(--srd-rem)), var(--srd-safe-bottom));
+  --srd-inline-left: max(var(--srd-side-margin), var(--srd-safe-left));
+  --srd-inline-right: max(var(--srd-side-margin), var(--srd-safe-right));
+  --srd-btn-bg: #111;
+  --srd-btn-fg: #fff;
+  --srd-btn-border: rgba(255, 255, 255, 0.12);
+  --srd-panel-bg: #f9f9f9;
+  --srd-panel-border: rgba(0, 0, 0, 0.1);
+  --srd-panel-shadow: 0 8px 28px rgba(0, 0, 0, 0.18);
+
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  background: var(--srd-bg);
+  color: var(--srd-fg);
+  color-scheme: light;
+  font-family: var(--srd-font-family);
+  font-size: var(--srd-font-size);
+  font-weight: 400;
+  font-style: normal;
+  line-height: var(--srd-line-height);
+  text-align: start;
+  text-transform: none;
+  letter-spacing: normal;
+  word-spacing: normal;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  -webkit-font-smoothing: antialiased;
+  isolation: isolate;
+  overflow: hidden;
+}
+
+.srd-root[data-theme="sepia"] {
+  --srd-bg: #f8f1e3;
+  --srd-fg: #4f321c;
+  --srd-muted: #8c6e55;
+  --srd-rule: rgba(79, 50, 28, 0.2);
+  --srd-code-bg: rgba(79, 50, 28, 0.07);
+  --srd-chrome: rgba(79, 50, 28, 0.1);
+  --srd-panel-bg: #fbf6ec;
+  --srd-panel-border: rgba(79, 50, 28, 0.16);
+  --srd-panel-shadow: 0 8px 28px rgba(79, 50, 28, 0.2);
+}
+
+.srd-root[data-theme="gray"] {
+  color-scheme: dark;
+  --srd-bg: #4a4a4d;
+  --srd-fg: #d7d7d8;
+  --srd-muted: #a9a9ad;
+  --srd-rule: rgba(255, 255, 255, 0.2);
+  --srd-code-bg: rgba(255, 255, 255, 0.08);
+  --srd-chrome: rgba(255, 255, 255, 0.14);
+  --srd-btn-bg: #000;
+  --srd-btn-border: rgba(255, 255, 255, 0.16);
+  --srd-panel-bg: #3c3c3f;
+  --srd-panel-border: rgba(255, 255, 255, 0.14);
+  --srd-panel-shadow: 0 8px 28px rgba(0, 0, 0, 0.4);
+}
+
+.srd-root[data-theme="night"] {
+  color-scheme: dark;
+  /* True black (OLED). Black chrome would vanish on it: the bar fill is the text gray, and the
+     button and panel are lifted one step off black with a lighter edge. */
+  --srd-progress-fill: #b0b0b0;
+  --srd-bg: #000000;
+  --srd-fg: #b0b0b0;
+  --srd-muted: #7d7d80;
+  --srd-rule: rgba(255, 255, 255, 0.16);
+  --srd-code-bg: rgba(255, 255, 255, 0.08);
+  --srd-chrome: rgba(255, 255, 255, 0.16);
+  --srd-btn-bg: #1c1c1e;
+  --srd-btn-border: rgba(255, 255, 255, 0.28);
+  --srd-panel-bg: #1c1c1e;
+  --srd-panel-border: rgba(255, 255, 255, 0.18);
+  --srd-panel-shadow: 0 8px 28px rgba(0, 0, 0, 0.6);
+}
+
+/* Books-style cover: calm, centered, full viewport over the article */
+.srd-welcome {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  padding: calc(calc(3 * var(--srd-rem)) + var(--srd-safe-top)) calc(1.75 * var(--srd-rem)) calc(calc(3 * var(--srd-rem)) + var(--srd-safe-bottom));
+  background: var(--srd-bg);
+  will-change: transform, opacity;
+}
+
+.srd-welcome-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  max-width: calc(22 * var(--srd-rem));
+  gap: 0;
+}
+
+.srd-welcome-icon {
+  width: calc(4.25 * var(--srd-rem));
+  height: calc(4.25 * var(--srd-rem));
+  margin-bottom: calc(1.35 * var(--srd-rem));
+  border-radius: 22%;
+  overflow: hidden;
+  background: var(--srd-chrome);
+  display: grid;
+  place-items: center;
+}
+
+.srd-welcome-favicon {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.srd-welcome-favicon[hidden],
+.srd-welcome-mark[hidden] {
+  display: none !important;
+}
+
+.srd-welcome-mark {
+  font-size: calc(1.65 * var(--srd-rem));
+  font-weight: 650;
+  line-height: 1;
+  color: var(--srd-fg);
+}
+
+.srd-welcome-site {
+  margin: 0 0 calc(0.55 * var(--srd-rem));
+  font-size: 0.72em;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--srd-muted);
+}
+
+.srd-welcome-site[hidden] {
+  display: none !important;
+}
+
+.srd-welcome-title {
+  margin: 0;
+  font-size: clamp(calc(1.45 * var(--srd-rem)), 4.2vw, calc(1.85 * var(--srd-rem)));
+  line-height: 1.28;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  color: var(--srd-fg);
+}
+
+.srd-welcome-hint {
+  margin: calc(1.75 * var(--srd-rem)) 0 0;
+  font-size: calc(0.88 * var(--srd-rem));
+  color: var(--srd-muted);
+  letter-spacing: 0.02em;
+  animation: srd-hint-pulse 2.4s ease-in-out infinite;
+}
+
+@keyframes srd-hint-pulse {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.srd-viewport {
+  flex: 1 1 auto;
+  min-height: 0;
+  min-width: 0;
+  overflow: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  padding: var(--srd-page-margin-top) max(calc(1.25 * var(--srd-rem)), var(--srd-safe-right)) var(--srd-page-margin-bottom) max(calc(1.25 * var(--srd-rem)), var(--srd-safe-left));
+  outline: none;
+  box-sizing: border-box;
+  background: var(--srd-bg);
+}
+
+/* Same box as reading mode (no reflow at lock); the cover sits on top until then */
+.srd-welcome-mode .srd-viewport {
+  /* During cover, avoid nested scroll fighting the document enter-gesture */
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.srd-article {
+  transition: opacity 240ms ease;
+}
+
+/* Hidden (but laid out) while the cover is up so titles never double during scroll */
+.srd-welcome-mode .srd-article {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.srd-reading .srd-viewport {
+  pointer-events: auto;
+}
+
+/*
+ * Paged (both layouts): wide / landscape shows exactly two equal columns per
+ * viewport “spread”; narrow / portrait shows one column per page.
+ * Side margins stay balanced; page-flip.js sizes column-width + total width
+ * so each translate shows only one page (never 3 cramped / clipped columns).
+ */
+.srd-viewport.srd-paging {
+  overflow: hidden;
+  /* Horizontal swipes go to page-flip pointer handlers, never to browser panning */
+  touch-action: none;
+  padding-left: var(--srd-inline-left);
+  padding-right: var(--srd-inline-right);
+  padding-top: var(--srd-page-margin-top);
+  padding-bottom: var(--srd-page-margin-bottom);
+  /* overflow clips at the padding edge; side margins wider than the page gutter (landscape
+     safe-area insets) would otherwise show the neighbouring pages' columns */
+  clip-path: inset(0 var(--srd-inline-right) 0 var(--srd-inline-left));
+}
+
+/* Single column: cap the measure on wide portrait screens (iPad) by widening the margins */
+.srd-narrow .srd-viewport.srd-paging {
+  --srd-measure-pad: calc((100% - calc(40 * var(--srd-rem))) / 2);
+  --srd-inline-left: max(var(--srd-side-margin), var(--srd-safe-left), var(--srd-measure-pad));
+  --srd-inline-right: max(var(--srd-side-margin), var(--srd-safe-right), var(--srd-measure-pad));
+}
+
+/* Fullscreen hides Safari's bars. The bottom safe area there is the home indicator (a thin bar
+   centred low on the edge, which the base margin already clears) plus 8px WebKit reserves for
+   slider controls, so text doesn't stack it on top of the margin. */
+.srd-fullscreen {
+  --srd-page-margin-bottom: calc(0.75 * var(--srd-rem));
+}
+
+/* iOS keeps its fullscreen X button over the top-left corner for as long as no video plays;
+   reader.js sets this when the left page's text would run underneath it. */
+.srd-fullscreen.srd-clear-fs-button {
+  --srd-page-margin-top: max(calc(1.1 * var(--srd-rem)), calc(var(--srd-fs-button-bottom, 0px) + calc(0.35 * var(--srd-rem))));
+}
+
+/* Book pose: the cover sits on the right-hand page, clear of the hinge */
+.srd-folded .srd-welcome {
+  padding-left: calc(var(--srd-hinge-right, 50%) + calc(1.75 * var(--srd-rem)));
+}
+
+.srd-article.srd-columns-paged {
+  margin: 0;
+  max-width: none;
+  will-change: transform;
+  transition: transform 280ms ease, opacity 240ms ease;
+  column-fill: auto;
+  box-sizing: border-box;
+  /* Opaque so empty column gutters never reveal host through the stage */
+  background: var(--srd-bg);
+}
+
+.srd-meta {
+  margin: 0 0 1.5em;
+  padding: 0;
+}
+
+.srd-site {
+  margin: 0 0 0.35em;
+  font-size: 0.8em;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--srd-muted);
+}
+
+.srd-title {
+  margin: 0 0 0.4em;
+  font-size: 1.55em;
+  line-height: 1.25;
+  font-weight: 650;
+  color: var(--srd-fg);
+}
+
+.srd-byline {
+  margin: 0;
+  font-size: 0.9em;
+  color: var(--srd-muted);
+}
+
+/*
+ * Extraction strips class/style attributes and site CSS cannot reach the shadow root;
+ * these resets cover UA defaults and leftover presentational markup so the body uses
+ * one left edge, the reader typeface and theme colors.
+ */
+.srd-body,
+.srd-body * {
+  font-family: inherit;
+  color: inherit;
+  background-color: transparent;
+  text-shadow: none;
+  letter-spacing: normal;
+  float: none !important;
+  position: static !important;
+  box-sizing: border-box;
+}
+
+.srd-body :where(div, section, article, header, footer, main, figure, picture, span, p, h1, h2, h3, h4, h5, h6) {
+  margin-inline: 0;
+  padding-inline: 0;
+  width: auto;
+  max-width: 100%;
+  min-height: 0;
+  background: none;
+  border: 0;
+}
+
+.srd-body :is(pre, code, kbd, samp) {
+  font-family: "SF Mono", ui-monospace, Menlo, Consolas, monospace;
+  font-size: 0.88em;
+  color: var(--srd-fg);
+}
+
+.srd-body :is(code, kbd, samp) {
+  padding: 0.05em 0.25em;
+  border-radius: 4px;
+  background-color: var(--srd-code-bg);
+}
+
+.srd-body pre {
+  padding: 0.75em 0.9em;
+  border-radius: 6px;
+  background-color: var(--srd-code-bg);
+}
+
+.srd-body pre code {
+  padding: 0;
+  background-color: transparent;
+}
+
+.srd-body pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.srd-body > * + * {
+  margin-top: var(--srd-paragraph-spacing);
+}
+
+.srd-body p {
+  margin: 0;
+  font-size: 1em;
+  line-height: var(--srd-line-height);
+  orphans: 2;
+  widows: 2;
+}
+
+.srd-body a,
+.srd-body a:visited {
+  color: var(--srd-link);
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+.srd-body img,
+.srd-body video,
+.srd-body svg,
+.srd-body canvas {
+  display: block;
+  max-width: 100%;
+  width: auto;
+  height: auto;
+  margin: 1em auto;
+  object-fit: contain;
+}
+
+.srd-body figure {
+  display: block;
+  margin: 1em 0;
+}
+
+.srd-body figure img,
+.srd-body figure video,
+.srd-body picture img {
+  margin: 0 auto;
+}
+
+.srd-body figcaption {
+  margin-top: 0.5em;
+  font-size: 0.8em;
+  line-height: 1.35;
+  text-align: center;
+  color: var(--srd-muted);
+}
+
+.srd-body :is(h1, h2, h3, h4, h5, h6) {
+  color: var(--srd-fg);
+  line-height: 1.3;
+  font-weight: 650;
+  margin: 1.4em 0 0.5em;
+  break-after: avoid;
+}
+
+.srd-body h1 { font-size: 1.35em; }
+.srd-body h2 { font-size: 1.2em; }
+.srd-body h3 { font-size: 1.08em; }
+.srd-body h4 { font-size: 1em; }
+.srd-body :is(h5, h6) { font-size: 0.92em; }
+
+.srd-body blockquote {
+  margin: 1em 0;
+  padding: 0 0 0 1em;
+  border: 0;
+  border-left: 3px solid var(--srd-rule);
+  color: var(--srd-fg);
+  font-style: italic;
+}
+
+.srd-body hr {
+  height: 0;
+  margin: 1.5em 0;
+  border: 0;
+  border-top: 1px solid var(--srd-rule);
+  background: none;
+}
+
+.srd-body :is(ul, ol) {
+  margin-inline: 0;
+  padding-inline-start: 1.4em;
+}
+
+.srd-body li + li {
+  margin-top: 0.3em;
+}
+
+.srd-body table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9em;
+}
+
+.srd-body :is(th, td) {
+  padding: 0.35em 0.5em;
+  border: 1px solid var(--srd-rule);
+  text-align: start;
+  vertical-align: top;
+}
+
+.srd-body mark {
+  color: inherit;
+  background-color: rgba(250, 204, 21, 0.35);
+}
+
+.srd-body > :first-child {
+  margin-top: 0;
+}
+
+/*
+ * Paged columns: media never exceeds one column (minus room for a caption), so a
+ * figure can always sit at a column top instead of leaving the previous one half empty.
+ * Large text blocks are allowed to split across columns.
+ */
+.srd-columns-paged .srd-body img,
+.srd-columns-paged .srd-body video,
+.srd-columns-paged .srd-body svg,
+.srd-columns-paged .srd-body canvas {
+  max-height: calc(var(--srd-col-h, 100vh) - 4.5em);
+}
+
+.srd-columns-paged .srd-body figure {
+  break-inside: avoid;
+  max-height: var(--srd-col-h, 100vh);
+}
+
+.srd-columns-paged .srd-body :is(blockquote, pre, table, ul, ol, section, div) {
+  break-inside: auto;
+}
+
+.srd-columns-paged .srd-body figcaption {
+  break-before: avoid;
+}
+
+/* Reading progress: overlaid on the bottom edge (inside the page's bottom margin),
+   never takes layout space from the columns */
+.srd-progress-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 3;
+  height: var(--srd-progress-height);
+  background: var(--srd-chrome);
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.srd-progress-fill {
+  width: 100%;
+  height: 100%;
+  background: var(--srd-progress-fill);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 280ms ease;
+}
+
+.srd-welcome-mode .srd-progress-bar,
+.srd-welcome-mode .srd-scrub {
+  visibility: hidden;
+}
+
+/* Invisible scrub target over the bar. With a bottom inset (home indicator) it grows upward
+   rather than reaching further into the inset. Next to the menu button it is cut down to the
+   strip below the button, so near-misses on the button don't jump to the last page. */
+.srd-scrub {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 3;
+  height: max(28px, calc(var(--srd-safe-bottom) + 14px));
+  --srd-scrub-notch-x: calc(100% - var(--srd-book-btn-inset) - var(--srd-book-btn-size) - 6px);
+  --srd-scrub-notch-y: calc(100% - var(--srd-book-btn-inset) + 2px);
+  clip-path: polygon(0 0, var(--srd-scrub-notch-x) 0, var(--srd-scrub-notch-x) var(--srd-scrub-notch-y), 100% var(--srd-scrub-notch-y), 100% 100%, 0 100%);
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.srd-scrubbing .srd-progress-bar {
+  height: 10px;
+}
+
+.srd-progress-bar {
+  transition: height 120ms ease;
+}
+
+.srd-scrubbing .srd-progress-fill {
+  transition: none;
+}
+
+.srd-scrub-label {
+  position: absolute;
+  bottom: calc(max(28px, var(--srd-safe-bottom) + 14px) + 8px);
+  z-index: 5;
+  transform: translateX(-50%);
+  padding: 5px 10px;
+  border: 1px solid var(--srd-btn-border);
+  border-radius: 6px;
+  background: var(--srd-btn-bg);
+  color: var(--srd-btn-fg);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+  font: 600 13px/1.2 -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.srd-scrub-label[hidden] {
+  display: none;
+}
+
+/* Bottom-right reader menu button, concentric with the display corner (see
+   --srd-book-btn-inset). Positioned in .srd-root, which tracks the visible window
+   (innerWidth × innerHeight), so it hugs the corner whether or not Safari's toolbar is up. */
+.srd-book-btn {
+  position: absolute;
+  right: var(--srd-book-btn-inset);
+  bottom: var(--srd-book-btn-inset);
+  z-index: 4;
+  width: var(--srd-book-btn-size);
+  height: var(--srd-book-btn-size);
+  padding: 0;
+  margin: 0;
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  appearance: none;
+  -webkit-appearance: none;
+  border: 1px solid var(--srd-btn-border);
+  border-radius: 50%;
+  background: var(--srd-btn-bg);
+  color: var(--srd-btn-fg);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  transition: transform 160ms ease;
+}
+
+.srd-book-icon {
+  display: block;
+  width: 23px;
+  height: 23px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.srd-book-btn:active {
+  transform: scale(0.94);
+}
+
+/* Unlike the button, the panel is tall enough to reach the landscape camera housing,
+   so it stays inside the safe area. */
+.srd-settings {
+  position: absolute;
+  right: max(var(--srd-book-btn-inset), var(--srd-safe-right));
+  bottom: calc(var(--srd-book-btn-size) + var(--srd-book-btn-inset) + calc(0.45 * var(--srd-rem)));
+  z-index: 2147483647;
+  width: min(calc(18 * var(--srd-rem)), calc(100vw - calc(2 * var(--srd-rem))));
+  max-height: min(78vh, calc(100vh - var(--srd-book-btn-size) - calc(2.5 * var(--srd-rem)) - var(--srd-safe-bottom) - var(--srd-safe-top)), calc(30 * var(--srd-rem)));
+  overflow: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  box-sizing: border-box;
+  padding: calc(0.85 * var(--srd-rem)) calc(0.95 * var(--srd-rem)) calc(0.8 * var(--srd-rem));
+  border: 1px solid var(--srd-panel-border);
+  border-radius: 14px;
+  background: var(--srd-panel-bg);
+  box-shadow: var(--srd-panel-shadow);
+  color: var(--srd-fg);
+  font-family: -apple-system, "SF Pro Text", system-ui, sans-serif;
+  font-size: calc(1 * var(--srd-rem));
+  line-height: 1.3;
+}
+
+.srd-settings[hidden] {
+  display: none !important;
+}
+
+.srd-settings-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(0.75 * var(--srd-rem));
+  margin-bottom: calc(0.85 * var(--srd-rem));
+}
+
+.srd-settings-title {
+  margin: 0;
+  font-size: calc(0.95 * var(--srd-rem));
+  font-weight: 650;
+}
+
+.srd-progress {
+  margin: calc(0.15 * var(--srd-rem)) 0 0;
+  font-size: calc(0.75 * var(--srd-rem));
+  color: var(--srd-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.srd-progress[hidden] {
+  display: none !important;
+}
+
+.srd-exit {
+  flex: 0 0 auto;
+  appearance: none;
+  -webkit-appearance: none;
+  border: 0;
+  border-radius: 999px;
+  padding: calc(0.4 * var(--srd-rem)) calc(0.85 * var(--srd-rem));
+  background: var(--srd-chrome);
+  color: var(--srd-fg);
+  font: inherit;
+  font-size: calc(0.8 * var(--srd-rem));
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* Contents / Settings switch */
+.srd-segmented {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px;
+  margin-bottom: calc(0.6 * var(--srd-rem));
+  padding: 2px;
+  border-radius: 9px;
+  background: var(--srd-chrome);
+}
+
+.srd-segmented[hidden],
+.srd-view[hidden] {
+  display: none !important;
+}
+
+.srd-segment {
+  appearance: none;
+  -webkit-appearance: none;
+  min-height: 30px;
+  margin: 0;
+  padding: 0 calc(0.5 * var(--srd-rem));
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--srd-fg);
+  font: 600 calc(0.8 * var(--srd-rem)) / 1 -apple-system, "SF Pro Text", system-ui, sans-serif;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.srd-segment[aria-selected="true"] {
+  background: var(--srd-panel-bg);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18);
+}
+
+/* Contents: checkmark marks the current section, page number on the right */
+.srd-toc {
+  margin: 0 calc(-0.95 * var(--srd-rem)) calc(0.6 * var(--srd-rem));
+  padding: 0 calc(0.95 * var(--srd-rem)) calc(0.5 * var(--srd-rem));
+  border-bottom: 1px solid var(--srd-panel-border);
+  list-style: none;
+}
+
+.srd-toc-item {
+  display: grid;
+  grid-template-columns: 16px 1fr auto;
+  align-items: center;
+  column-gap: calc(0.7 * var(--srd-rem));
+  width: 100%;
+  min-height: 40px;
+  margin: 0;
+  padding: calc(0.35 * var(--srd-rem)) 0;
+  appearance: none;
+  -webkit-appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--srd-fg);
+  font: inherit;
+  font-size: calc(0.95 * var(--srd-rem));
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.srd-toc-item[data-depth="1"] .srd-toc-title { padding-left: calc(0.9 * var(--srd-rem)); }
+.srd-toc-item[data-depth="2"] .srd-toc-title { padding-left: calc(1.8 * var(--srd-rem)); }
+.srd-toc-item[data-depth="3"] .srd-toc-title { padding-left: calc(2.7 * var(--srd-rem)); }
+
+.srd-toc-item[data-depth="0"] {
+  font-weight: 600;
+}
+
+.srd-toc-item[aria-current] .srd-check {
+  visibility: visible;
+}
+
+.srd-toc-item[aria-current] .srd-toc-title {
+  font-weight: 700;
+}
+
+.srd-toc-page {
+  color: var(--srd-muted);
+  font-size: calc(0.8 * var(--srd-rem));
+  font-variant-numeric: tabular-nums;
+}
+
+/* Safari-style option lists: checkmark column, optional color swatch, label */
+.srd-group {
+  margin: 0 calc(-0.95 * var(--srd-rem)) calc(0.6 * var(--srd-rem));
+  padding: 0 calc(0.95 * var(--srd-rem)) calc(0.5 * var(--srd-rem));
+  border-bottom: 1px solid var(--srd-panel-border);
+}
+
+.srd-group-label {
+  margin: calc(0.2 * var(--srd-rem)) 0 calc(0.1 * var(--srd-rem));
+  font-size: calc(0.8 * var(--srd-rem));
+  color: var(--srd-muted);
+}
+
+.srd-option {
+  position: relative;
+  display: grid;
+  grid-template-columns: 16px 1fr;
+  align-items: center;
+  column-gap: calc(0.7 * var(--srd-rem));
+  min-height: 40px;
+  color: var(--srd-fg);
+  font-size: calc(1.05 * var(--srd-rem));
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.srd-option-swatch {
+  grid-template-columns: 16px 28px 1fr;
+}
+
+.srd-option input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.srd-check {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  visibility: hidden;
+}
+
+.srd-option input:checked ~ .srd-check {
+  visibility: visible;
+}
+
+.srd-option input:focus-visible ~ .srd-option-name {
+  outline: 2px solid var(--srd-fg);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.srd-swatch {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  box-sizing: border-box;
+  border: 1px solid rgba(128, 128, 128, 0.55);
+}
+
+.srd-swatch-auto { background: linear-gradient(135deg, #ffffff 50%, #000000 50%); }
+.srd-swatch-white { background: #ffffff; }
+.srd-swatch-sepia { background: #f8f1e3; }
+.srd-swatch-gray { background: #4a4a4d; }
+.srd-swatch-night { background: #000000; }
+
+/* − value + steppers for every size setting */
+.srd-stepper {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(0.6 * var(--srd-rem));
+  min-height: 44px;
+  color: var(--srd-fg);
+  font-size: calc(0.9 * var(--srd-rem));
+}
+
+.srd-stepper-controls {
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+  border: 1px solid var(--srd-panel-border);
+  border-radius: 999px;
+  background: var(--srd-chrome);
+}
+
+.srd-step {
+  width: 36px;
+  height: 32px;
+  margin: 0;
+  padding: 0;
+  appearance: none;
+  -webkit-appearance: none;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--srd-fg);
+  font: 500 calc(1.15 * var(--srd-rem)) / 1 -apple-system, "SF Pro Text", system-ui, sans-serif;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.srd-step:active:not(:disabled) {
+  background: var(--srd-chrome);
+}
+
+.srd-step:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+.srd-step-value {
+  min-width: 4.2em;
+  text-align: center;
+  font-size: calc(0.85 * var(--srd-rem));
+  font-variant-numeric: tabular-nums;
+}
+
+.srd-settings-done {
+  width: 100%;
+  margin-top: calc(0.35 * var(--srd-rem));
+  appearance: none;
+  border: 0;
+  border-radius: 999px;
+  padding: calc(0.55 * var(--srd-rem));
+  background: var(--srd-fg);
+  color: var(--srd-bg);
+  font: inherit;
+  cursor: pointer;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .srd-welcome-hint {
+    animation: none;
+    opacity: 0.85;
+  }
+
+  .srd-article.srd-columns-paged,
+  .srd-progress-fill,
+  .srd-book-btn {
+    transition: none;
+  }
+}

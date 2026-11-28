@@ -1,0 +1,66 @@
+{
+  "manifest_version": 3,
+  "name": "Web Reader",
+  "short_name": "Web Reader",
+  "version": "0.1.0",
+  "description": "Turn websites into eBooks on iPhone Duo. Page-flip reading, one page per side when folded like a book.",
+  "icons": {
+    "48": "icons/icon-48.png",
+    "96": "icons/icon-96.png",
+    "128": "icons/icon-128.png",
+    "256": "icons/icon-256.png",
+    "512": "icons/icon-512.png"
+  },
+  "action": {
+    "default_popup": "popup/popup.html",
+    "default_title": "Read in Web Reader",
+    "default_icon": {
+      "16": "icons/toolbar-16.png",
+      "19": "icons/toolbar-19.png",
+      "32": "icons/toolbar-32.png",
+      "38": "icons/toolbar-38.png",
+      "48": "icons/toolbar-48.png",
+      "72": "icons/toolbar-72.png"
+    }
+  },
+  "background": {
+    "service_worker": "background/service-worker.js",
+    "scripts": ["background/service-worker.js"],
+    "persistent": false
+  },
+  "content_scripts": [
+    {
+      "matches": ["http://*/*", "https://*/*"],
+      "js": [
+        "lib/readability.js",
+        "lib/readability-readerable.js",
+        "lib/extract.js",
+        "reader/page-flip.js",
+        "reader/position.js",
+        "reader/posture.js",
+        "reader/reader.js",
+        "content/full-width.js",
+        "content/content.js"
+      ],
+      "css": ["reader/host.css"],
+      "run_at": "document_idle"
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": ["reader/reader.css"],
+      "matches": ["http://*/*", "https://*/*"]
+    }
+  ],
+  "permissions": ["storage", "activeTab"],
+  "host_permissions": ["http://*/*", "https://*/*"],
+  "options_ui": {
+    "page": "settings/settings.html",
+    "open_in_tab": true
+  },
+  "browser_specific_settings": {
+    "safari": {
+      "strict_min_version": "27.1"
+    }
+  }
+}

@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Book settings — Web Reader</title>
+    <link rel="stylesheet" href="settings.css" />
+  </head>
+  <body>
+    <main class="wrap">
+      <h1 id="title">Book settings</h1>
+      <p class="lede">Defaults for the reader chrome. Changes sync to open tabs via local storage (no iCloud sync on iOS).</p>
+
+      <form id="form" class="form">
+        <fieldset class="options" id="themes">
+          <legend>Theme</legend>
+        </fieldset>
+
+        <fieldset class="options" id="fonts">
+          <legend>Font</legend>
+        </fieldset>
+
+        <div class="steppers" id="steppers"></div>
+
+        <fieldset class="options" id="open-on">
+          <legend>Open reader on</legend>
+          <label class="option">
+            <input type="radio" name="openOn" value="auto" />
+            <span class="option-check" aria-hidden="true">✓</span>
+            <span class="option-name">Automatic (fold on iPhone Duo, rotate elsewhere)</span>
+          </label>
+          <label class="option">
+            <input type="radio" name="openOn" value="fold" />
+            <span class="option-check" aria-hidden="true">✓</span>
+            <span class="option-name">Fold like a book</span>
+          </label>
+          <label class="option">
+            <input type="radio" name="openOn" value="rotate" />
+            <span class="option-check" aria-hidden="true">✓</span>
+            <span class="option-name">Rotate to landscape</span>
+          </label>
+          <p class="hint">Folding is detected through Safari’s Device Posture API: turn on <b>Device Posture API</b> and <b>Viewport Segments API</b> in Settings › Apps › Safari › Advanced › Feature Flags. Without it, “Fold” only opens the reader from the toolbar button.</p>
+        </fieldset>
+
+        <label class="check">
+          <input type="checkbox" name="autoEnterLandscape" checked />
+          <span>Open the reader automatically on article-like pages</span>
+        </label>
+
+        <label class="check">
+          <input type="checkbox" name="useFullscreen" />
+          <span>Use fullscreen</span>
+        </label>
+        <p class="hint">Hides Safari’s bars while reading: the cover says “Tap to begin” and the tap goes fullscreen. Off: scroll down past the cover instead. Needs <b>Fullscreen API</b> in Safari’s Feature Flags.</p>
+
+        <label class="check">
+          <input type="checkbox" name="fullWidth" checked />
+          <span>Full-width pages</span>
+        </label>
+        <p class="hint">On iPhone Duo’s closed outer display, normal pages use the whole width, running under Safari’s buttons on the right. Nothing changes where pages already fill the screen.</p>
+
+        <label class="check">
+          <input type="checkbox" name="disabled" />
+          <span>Disable reader entirely</span>
+        </label>
+
+        <button type="submit">Save</button>
+        <p id="status" class="status" role="status"></p>
+      </form>
+
+      <section class="diag" id="diag" aria-labelledby="diag-title" hidden>
+        <h2 id="diag-title">Fold detection</h2>
+        <p class="hint">What Safari reports. “Last article page” comes from the reader script on the most recent web page; fold or rotate there, then reopen this page to refresh.</p>
+        <dl id="diag-page"></dl>
+        <dl id="diag-here"></dl>
+      </section>
+    </main>
+    <script src="../reader/posture.js"></script>
+    <script src="settings.js"></script>
+  </body>
+</html>

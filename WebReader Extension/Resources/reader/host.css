@@ -1,0 +1,124 @@
+/*
+ * Duo — host-page rules only (injected as a content-script stylesheet).
+ * The reader itself renders inside a shadow root on #safari-reader-duo-root with
+ * reader/reader.css, so no site CSS reaches it. Safari injects this file at user
+ * origin, where any author rule wins over a normal declaration: keep !important.
+ */
+
+/* Shadow host: reset everything the page could cascade or inherit into the reader */
+#safari-reader-duo-root {
+  all: initial !important;
+  display: block !important;
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: auto !important;
+  bottom: auto !important;
+  width: var(--srd-vw, 100vw) !important;
+  height: var(--srd-vh, 100vh) !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  z-index: 2147483646 !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  pointer-events: auto !important;
+  transform: none !important;
+  filter: none !important;
+}
+
+/* Lock host page scroll; hide siblings so host never bleeds beside/under the reader */
+html.srd-active,
+html.srd-active body {
+  overflow: hidden !important;
+  height: 100% !important;
+  width: 100% !important;
+  overscroll-behavior: none !important;
+  touch-action: none;
+}
+
+/* The reader's theme background behind it (set by reader.js): no page colour at the edges
+   during rotation / overscroll, or around the reader in fullscreen. */
+html.srd-active,
+html.srd-active body {
+  background: var(--srd-page-bg, #fff) !important;
+}
+
+html.srd-active body {
+  position: fixed !important;
+  inset: 0 !important;
+  margin: 0 !important;
+  /* Pages that transform/filter <body> would turn it into the fixed reader's containing block */
+  transform: none !important;
+  filter: none !important;
+}
+
+html.srd-active body > *:not(#safari-reader-duo-root) {
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
+/*
+ * Welcome phase: briefly allow document scroll (real user gesture) while the
+ * fixed reader still covers the viewport — so iOS Safari may collapse chrome.
+ * Reading phase keeps the same scrolled document (spacer + offset) so the toolbar
+ * stays collapsed; reader.js freezes further vertical scroll instead of snapping to top.
+ * Host siblings stay hidden; pull them out of flow so only #srd-welcome-spacer
+ * (visibility:hidden but still sized) provides scroll room.
+ */
+html.srd-active.srd-welcome-phase,
+html.srd-active.srd-welcome-phase body,
+html.srd-active.srd-reading-phase,
+html.srd-active.srd-reading-phase body {
+  overflow: auto !important;
+  height: auto !important;
+}
+
+html.srd-active.srd-welcome-phase,
+html.srd-active.srd-welcome-phase body {
+  touch-action: pan-y;
+}
+
+html.srd-active.srd-welcome-phase body,
+html.srd-active.srd-reading-phase body {
+  position: static !important;
+  inset: auto !important;
+}
+
+html.srd-active.srd-welcome-phase body > *:not(#safari-reader-duo-root):not(#srd-welcome-spacer),
+html.srd-active.srd-reading-phase body > *:not(#safari-reader-duo-root):not(#srd-welcome-spacer) {
+  position: fixed !important;
+  inset: 0 !important;
+  width: 0 !important;
+  height: 0 !important;
+  overflow: hidden !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+/* Normal-page corner book button (content.js); hidden while the reader is open */
+#safari-reader-duo-launcher {
+  all: initial !important;
+  display: block !important;
+  position: fixed !important;
+  /* Full-width pages (content/full-width.js) lay the page under Safari's button strip. */
+  right: calc(11.2px + var(--srd-fw-strip, 0px)) !important;
+  bottom: 11.2px !important;
+  width: 44px !important;
+  height: 44px !important;
+  margin: 0 !important;
+  z-index: 2147483645 !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  pointer-events: auto !important;
+  transform: none !important;
+}
+
+#safari-reader-duo-launcher[hidden],
+html.srd-active #safari-reader-duo-launcher {
+  display: none !important;
+}
+/* Full-width pages: the page is as wide as the screen; don't let it pan sideways under the strip. */
+html.srd-full-width:not(.srd-active) {
+  overflow-x: hidden !important;
+}
