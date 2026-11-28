@@ -112,10 +112,10 @@ struct MockRow: View {
 
 // MARK: - Step screens
 
-/// Settings › Apps › Safari › Extensions › Web Reader
+/// Settings › Apps › Safari › Extensions › Web Reader for Duo
 struct ExtensionSettingsMock: View {
     var body: some View {
-        MockScreen(back: "Extensions", title: "Web Reader") {
+        MockScreen(back: "Extensions", title: "Web Reader for Duo") {
             MockGroup {
                 MockRow(title: "Allow Extension", toggle: true, target: "allow", divider: false)
             }
@@ -133,7 +133,7 @@ struct ExtensionSettingsMock: View {
             MarkerNote(targets: ["websites"], label: "Allow", labelAt: UnitPoint(x: 0.32, y: 0.9), tilt: -4, bend: -0.3, seed: 29),
         ])
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Web Reader’s page in Safari’s extension settings: Allow Extension is on, and All Websites is set to Allow.")
+        .accessibilityLabel("Web Reader for Duo’s page in Safari’s extension settings: Allow Extension is on, and All Websites is set to Allow.")
     }
 }
 

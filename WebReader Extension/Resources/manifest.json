@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
-  "name": "Web Reader",
-  "short_name": "Web Reader",
+  "name": "Web Reader for Duo",
+  "short_name": "Web Reader for Duo",
   "version": "0.1.0",
   "description": "Turn websites into eBooks on iPhone Duo. Page-flip reading, one page per side when folded like a book.",
   "icons": {
@@ -13,7 +13,7 @@
   },
   "action": {
     "default_popup": "popup/popup.html",
-    "default_title": "Read in Web Reader",
+    "default_title": "Read in Web Reader for Duo",
     "default_icon": {
       "16": "icons/toolbar-16.png",
       "19": "icons/toolbar-19.png",

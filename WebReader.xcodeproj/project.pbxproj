@@ -428,7 +428,7 @@
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = WebReader/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = "Web Reader";
+				INFOPLIST_KEY_CFBundleDisplayName = "Web Reader for Duo";
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -456,7 +456,7 @@
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = WebReader/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = "Web Reader";
+				INFOPLIST_KEY_CFBundleDisplayName = "Web Reader for Duo";
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -481,7 +481,7 @@
 				CURRENT_PROJECT_VERSION = 1;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = "WebReader Extension/Info.plist";
-				INFOPLIST_KEY_CFBundleDisplayName = "Web Reader";
+				INFOPLIST_KEY_CFBundleDisplayName = "Web Reader for Duo";
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -508,7 +508,7 @@
 				CURRENT_PROJECT_VERSION = 1;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = "WebReader Extension/Info.plist";
-				INFOPLIST_KEY_CFBundleDisplayName = "Web Reader";
+				INFOPLIST_KEY_CFBundleDisplayName = "Web Reader for Duo";
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",

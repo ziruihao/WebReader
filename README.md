@@ -1,6 +1,6 @@
 # Web Reader for Duo (Xcode / iOS)
 
-iOS **Safari Extension App** that embeds the Web Reader web extension. App Store name: **Web Reader for Duo**; home-screen and extension display name: **Web Reader**. Project, targets and scheme are named `WebReader`. Open this project on a Mac with Xcode 15+ and run on a physical iPhone.
+iOS **Safari Extension App** that embeds the Web Reader for Duo web extension. App Store name: **Web Reader for Duo**; home-screen and extension display name: **Web Reader for Duo**. Project, targets and scheme are named `WebReader`. Open this project on a Mac with Xcode 15+ and run on a physical iPhone.
 
 **Project:** `WebReader.xcodeproj`
 
@@ -25,7 +25,7 @@ Minimum iOS: **27.1** (app and extension; manifest `strict_min_version` 27.1). B
    - Choose your **Team**
 4. Plug in your iPhone, trust the computer if prompted, and select the device as the run destination.
 5. Press **Run** (⌘R). Approve Developer Mode / trust the developer certificate on the phone if iOS asks.
-6. On the iPhone: **Settings → Safari → Extensions** → enable **Web Reader** and allow it on all websites. The app's home screen walks through this, plus the Safari Feature Flags (Device Posture API, Viewport Segments API).
+6. On the iPhone: **Settings → Safari → Extensions** → enable **Web Reader for Duo** and allow it on all websites. The app's home screen walks through this, plus the Safari Feature Flags (Device Posture API, Viewport Segments API).
 7. Open an article in Safari. Use the extension toolbar / page menu, or rotate to landscape to try auto-enter.
 
 The containing app is a thin onboarding screen with the same enablement steps.

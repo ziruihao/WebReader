@@ -1,7 +1,7 @@
 import SwiftUI
 import UIKit
 
-/// The app's only screen: how to turn Web Reader on and start reading.
+/// The app's only screen: how to turn Web Reader for Duo on and start reading.
 struct ContentView: View {
     var body: some View {
         GeometryReader { geo in
@@ -11,9 +11,9 @@ struct ContentView: View {
                 VStack(alignment: .leading, spacing: wide ? 28 : 22) {
                     header(wide: wide)
                     SetupStep(number: 1, wide: wide,
-                              title: "Turn on Web Reader in Safari",
-                              path: ["Settings", "Apps", "Safari", "Extensions", "Web Reader"],
-                              detail: "Turn on **Allow Extension**, then set **All Websites** to **Allow** so Web Reader can open any article.") {
+                              title: "Turn on Web Reader for Duo in Safari",
+                              path: ["Settings", "Apps", "Safari", "Extensions", "Web Reader for Duo"],
+                              detail: "Turn on **Allow Extension**, then set **All Websites** to **Allow** so Web Reader for Duo can open any article.") {
                         ExtensionSettingsMock()
                     }
                     .id(1)
@@ -21,7 +21,7 @@ struct ContentView: View {
                               title: "Foldable iPhone? Switch on two feature flags",
                               badge: "Optional",
                               path: ["Settings", "Apps", "Safari", "Advanced", "Feature Flags"],
-                              detail: "Only for foldable iPhones like iPhone Duo. Switch on **Device Posture API** and **Viewport Segments API** so Web Reader knows when the phone is folded and where the hinge is. On other iPhones and iPad, skip this step.") {
+                              detail: "Only for foldable iPhones like iPhone Duo. Switch on **Device Posture API** and **Viewport Segments API** so Web Reader for Duo knows when the phone is folded and where the hinge is. On other iPhones and iPad, skip this step.") {
                         FeatureFlagsMock()
                     }
                     .id(2)
@@ -64,7 +64,7 @@ struct ContentView: View {
                 .shadow(color: Color.black.opacity(0.18), radius: 6, x: 0, y: 3)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 4) {
-                Text("Web Reader")
+                Text("Web Reader for Duo")
                     .font(.largeTitle.bold())
                 Text("Turn websites into eBooks")
                     .font(.title3)
@@ -88,7 +88,7 @@ struct ContentView: View {
             }
             .buttonStyle(.borderedProminent)
             .controlSize(.large)
-            Text("Settings opens on Web Reader’s page. Go back to Apps, then Safari, for steps 1 and 2.")
+            Text("Settings opens on Web Reader for Duo’s page. Go back to Apps, then Safari, for steps 1 and 2.")
                 .fixedSize(horizontal: false, vertical: true)
                 .font(.footnote)
                 .foregroundColor(.secondary)
