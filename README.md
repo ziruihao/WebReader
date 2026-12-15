@@ -4,6 +4,12 @@ iOS **Safari Extension App** that embeds the Web Reader for Duo web extension. A
 
 **Project:** `WebReader.xcodeproj`
 
+## Gallery
+
+![Two tilted iPhone Duo screens compare standard Safari and edge-to-edge browsing](Docs/gallery/edge-to-edge.png)
+
+![An article in Safari becomes a two-page eBook on iPhone Duo](Docs/gallery/webpage-to-ebook.png)
+
 ## Bundle IDs
 
 | Target | Bundle ID |
